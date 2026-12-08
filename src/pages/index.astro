@@ -58,7 +58,7 @@ const things = [
 	<section class="intro">
 		<h1 class="vector title" data-hug><span class="br">[</span>Simcha, 21yo, he/him, London<span class="br">]</span></h1>
 		<SocialLinks />
-		<p class="vector small" data-hug>
+		<p class="vector small" data-hug data-fit>
 			{things.map((thing, i) => (
 				<><span class="thing">
 					{thing.icon && <Image src={thing.icon} alt="" class:list={['thing-icon', { tight: thing.tight }]} width={96} height={96} />}
@@ -83,21 +83,45 @@ const things = [
 </BaseLayout>
 
 <script>
-	// Shrink the list's box to its longest line, so the closing bracket sits
+	// The width an element's box needs to just fit its longest line, in CSS pixels.
+	function fitWidth(el: HTMLElement) {
+		const range = document.createRange();
+		range.selectNodeContents(el);
+		const right = Math.max(...Array.from(range.getClientRects(), (r) => r.right));
+		const box = el.getBoundingClientRect();
+		// On-screen sizes are shrunk while the intro scales the window in (it starts at 98%),
+		// so convert back to real CSS pixels, or the box comes out too narrow and wraps.
+		const scale = box.width / el.offsetWidth || 1;
+		const padRight = parseFloat(getComputedStyle(el).paddingRight);
+		// +1px of slack so rounding can never push the last word onto a new line
+		return Math.ceil((right - box.left) / scale + padRight) + 1;
+	}
+
+	const phone = window.matchMedia('(width < 48rem)');
+
+	// Shrink each [data-hug] box to its longest line, so the closing bracket sits
 	// right after the text instead of at the far edge of the content area.
+	// On phones, the list ([data-fit]) is then scaled up so it spans the content area
+	// wall to wall, up to a maximum size (--fit-max, in rem) so it never gets huge on
+	// tablets. Everything in it is sized in em, so scaling keeps the same line breaks:
+	// its width grows in proportion to the font size, and the longest line lands on the wall.
 	function hug() {
 		document.querySelectorAll<HTMLElement>('[data-hug]').forEach((el) => {
 			el.style.width = '';
-			const range = document.createRange();
-			range.selectNodeContents(el);
-			const right = Math.max(...Array.from(range.getClientRects(), (r) => r.right));
-			const box = el.getBoundingClientRect();
-			// On-screen sizes are shrunk while the intro scales the window in (it starts at 98%),
-			// so convert back to real CSS pixels, or the box comes out too narrow and wraps.
-			const scale = box.width / el.offsetWidth || 1;
-			const padRight = parseFloat(getComputedStyle(el).paddingRight);
-			// +1px of slack so rounding can never push the last word onto a new line
-			el.style.width = `${Math.ceil((right - box.left) / scale + padRight) + 1}px`;
+			el.style.fontSize = '';
+			if ('fit' in el.dataset && phone.matches) {
+				const parent = el.parentElement!;
+				const pad = getComputedStyle(parent);
+				const available = parent.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+				const base = parseFloat(getComputedStyle(el).fontSize);
+				const max = parseFloat(getComputedStyle(el).getPropertyValue('--fit-max')) * 16 || Infinity;
+				el.style.width = `${available}px`; // wrap as it would at full width
+				const width = fitWidth(el);
+				// Round down a hair, so rounding can't make it overshoot and re-wrap
+				const size = Math.min(max, Math.floor(((base * available) / width) * 100) / 100);
+				el.style.fontSize = `${size}px`;
+			}
+			el.style.width = `${fitWidth(el)}px`;
 		});
 	}
 
@@ -270,6 +294,12 @@ const things = [
 		/* The title wraps here, so its brackets become drawn ones that span every line
 		   (like the list's): Inter's own '[' proportions at weight 300 (0.167em wide,
 		   0.06em stroke), but taller, reaching a little past the text above and below. */
+		/* The list grows to fill the width (see the script), but never past this size,
+		   in rem: its desktop size */
+		.vector.small {
+			--fit-max: 1.5;
+		}
+
 		.title {
 			position: relative;
 			margin-left: 0;

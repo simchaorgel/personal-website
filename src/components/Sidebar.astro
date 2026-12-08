@@ -92,14 +92,14 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 		display: none;
 	}
 
-	/* Phone: a row of icons across the top of the window, wall to wall, with a border all
-	   round, 10px corners and pill-shaped highlights. It scrolls away with the page.
+	/* Phone: a tab bar across the top of the window, wall to wall. Each page is an icon
+	   tab, square and flush against its neighbours; the current one takes the content's
+	   colour, so it joins the page below. It scrolls away with the page.
 	   The short label is kept for screen readers only. */
 	@media (width < 48rem) {
 		.sidebar {
-			padding: 0.25rem;
-			border: 1px solid var(--theme-border);
-			border-radius: 10px;
+			padding: 0;
+			border-right: none;
 		}
 
 		.search-slot,
@@ -119,7 +119,7 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 
 		ul {
 			flex-direction: row;
-			gap: 0.25rem;
+			gap: 0;
 		}
 
 		li {
@@ -128,15 +128,29 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 		}
 
 		a {
+			position: relative;
 			justify-content: center;
-			height: 2.25rem;
+			height: 2.5rem;
 			padding: 0;
-			border-radius: 999px;
+			border-radius: 0;
+			-webkit-tap-highlight-color: transparent;
 		}
 
 		a :global(svg) {
 			width: 1.125rem;
 			height: 1.125rem;
+		}
+
+		/* Pressed: a light highlight (no hover on touch screens) */
+		a:hover,
+		a:active {
+			background: var(--theme-hover);
+		}
+
+		/* The current page's tab: the content's colour, joined to the page */
+		a[aria-current='page'] {
+			background: var(--theme-background);
+			color: var(--theme-text);
 		}
 	}
 </style>
