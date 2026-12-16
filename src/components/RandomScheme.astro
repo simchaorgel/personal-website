@@ -1,0 +1,47 @@
+---
+// Picks a random colour scheme on every full page load. The element persists across page
+// navigations, so the scheme stays the same until the next reload.
+// The black Tweets page (data-theme="dark") keeps its own colours.
+---
+
+<div class="random-scheme" transition:persist="random-scheme" hidden>
+	<script is:inline>
+		(() => {
+			if (window.__colorSchemes) return;
+			const holder = document.currentScript.parentElement;
+
+			// Order: background, sidebar, border, window-border, text, text-muted, hover, active,
+			// button, button-hover, button-border, button-icon, arrows, scrollbar, focus
+			const keys = ['background', 'sidebar', 'border', 'window-border', 'text', 'text-muted', 'hover', 'active',
+				'button', 'button-hover', 'button-border', 'button-icon', 'arrows', 'scrollbar', 'focus'];
+			const schemes = {
+				'Sage': ['#f2f8f4', '#e0efe8', '#c9d7d1', '#e1ebe6', '#261124', '#838085', '#c7e2d6', '#b3d2c3', '#e6eae8', '#dbe2df', '#bcccc6', '#6f6870', '#2b5042', '#c9d7d1', '#008450'],
+				'Paper': ['#fbfaf7', '#f1efe9', '#dedad0', '#ebe8e0', '#1f1d1a', '#86827a', '#e6e2d7', '#dad5c8', '#efece5', '#e6e2d9', '#d3cec2', '#6e6a62', '#3a362f', '#d6d1c5', '#7a5c1e'],
+				'Sand': ['#faf4ea', '#f1e6d2', '#dfceb2', '#ece0cb', '#2b1f12', '#8f7f6a', '#ead8b9', '#dfc8a2', '#f0e6d5', '#e8dbc4', '#d7c3a3', '#7a6650', '#5a3f1f', '#dfceb2', '#b45f06'],
+				'Sky blue': ['#f2f6fc', '#e1eaf7', '#c8d4e6', '#dfe7f2', '#14213a', '#7a8496', '#cfdcf1', '#b9cbe8', '#e6ebf3', '#dae2ee', '#bccadf', '#5f6b80', '#1f3f73', '#c8d4e6', '#2563eb'],
+				'Lavender': ['#f6f3fb', '#ebe4f5', '#d6cce6', '#e7e0f1', '#24182f', '#857c90', '#ddd1f0', '#cdbde8', '#ece8f3', '#e3dded', '#cbc0dd', '#6d6280', '#46306b', '#d6cce6', '#7c3aed'],
+				'Rose': ['#fcf3f4', '#f6e3e6', '#e6cbd0', '#f1e1e4', '#2e1419', '#937a7f', '#f1d2d8', '#e8bcc5', '#f3e7e9', '#ecdcdf', '#dcc1c7', '#7c5f65', '#7a2638', '#e6cbd0', '#c0264b'],
+				'Mint': ['#f0faf6', '#dcf3ea', '#bfe2d4', '#d8ede4', '#0f2a21', '#71877f', '#c4ecdc', '#a9e0ca', '#e3f1eb', '#d6e9e1', '#b4d6c8', '#557269', '#0d5c43', '#bfe2d4', '#059669'],
+				'Mono light': ['#ffffff', '#f4f4f5', '#e4e4e7', '#ececee', '#18181b', '#85858c', '#e9e9ec', '#dcdce0', '#f4f4f5', '#e9e9ec', '#d4d4d8', '#6b6b72', '#18181b', '#d4d4d8', '#18181b'],
+				'Charcoal': ['#1b1c1e', '#222326', '#33353a', '#2e3034', '#e8e8ea', '#8d8f96', '#2a2c30', '#33363b', '#26272b', '#2f3135', '#3b3e44', '#a0a2a8', '#f0f0f2', '#44474d', '#7dd3fc'],
+				'Midnight': ['#0d1321', '#121a2c', '#1f2a40', '#1c263a', '#e6ecf7', '#8391a9', '#18233a', '#1e2b46', '#111829', '#1a2438', '#27344d', '#9aa8c0', '#eaf0fb', '#2a3852', '#60a5fa'],
+				'Forest': ['#0f1612', '#151f19', '#223128', '#1f2c24', '#e4efe8', '#87998e', '#1b2820', '#213128', '#131c17', '#1c2921', '#2a3b31', '#9bb0a3', '#e8f3ec', '#2d4035', '#4ade80'],
+				'Plum': ['#1a1220', '#21172a', '#342640', '#2e223a', '#f0e8f5', '#998aa6', '#2a1e35', '#34253f', '#1e1525', '#2a1f33', '#3d2d4a', '#ab9cb8', '#f5eefa', '#45345a', '#e879f9'],
+			};
+			const style = holder.appendChild(document.createElement('style'));
+
+			const apply = (name) => {
+				const vals = schemes[name];
+				if (!vals) return;
+				window.__colorScheme = name;
+				const decls = keys.map((k, i) => (k === 'focus' ? `--focus: ${vals[i]};` : `--theme-${k}: ${vals[i]};`)).join(' ');
+				const dark = ['Charcoal', 'Midnight', 'Forest', 'Plum'].includes(name);
+				style.textContent = `:root:root:not([data-theme='dark']) { ${decls} color-scheme: ${dark ? 'dark' : 'light'}; }`;
+			};
+
+			window.__colorSchemes = { names: Object.keys(schemes), apply };
+			const names = Object.keys(schemes);
+			apply(names[Math.floor(Math.random() * names.length)]);
+		})();
+	</script>
+</div>

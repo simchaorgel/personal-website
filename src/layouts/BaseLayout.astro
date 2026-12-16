@@ -3,13 +3,14 @@ import '@fontsource-variable/inter';
 import { ClientRouter, fade } from 'astro:transitions';
 import Sidebar from '../components/Sidebar.astro';
 import SkyBackground from '../components/SkyBackground.astro';
+import RandomScheme from '../components/RandomScheme.astro';
 
 interface Props {
 	title: string;
 	/** Optional background for this page's content area (any CSS colour). */
 	background?: string;
-	/** 'dark' or 'gallery' recolours the whole window: sidebar, content and scrollbar */
-	theme?: 'light' | 'dark' | 'gallery';
+	/** 'dark' recolours the whole window: sidebar, content and scrollbar */
+	theme?: 'light' | 'dark';
 	/** Keep this page out of search results (the 404 page) */
 	noindex?: boolean;
 }
@@ -83,6 +84,7 @@ const canonical = new URL(path, Astro.site ?? Astro.url);
 		</script>
 	</head>
 	<body>
+		<RandomScheme />
 		<SkyBackground />
 		<div class="window">
 			<Sidebar />
@@ -176,28 +178,6 @@ const canonical = new URL(path, Astro.site ?? Astro.url);
 		--theme-button-icon: #9a9a9a;
 		--theme-arrows: #f5f5f5;
 		--theme-scrollbar: #3a3a3a;
-		color-scheme: dark;
-	}
-
-	/* Gallery window (the Pics page): near-black with only a hint of warm red.
-	   Photos look best on a neutral dark, like a gallery wall: a strong colour tints
-	   how every photo reads and competes with them. Same mechanics as the dark window above. */
-	html[data-theme='gallery'] {
-		--theme-background: #120c0c;
-		--theme-sidebar: #1a1112;
-		--theme-border: #2b1d1e;
-		--theme-window-border: #2b1d1e;
-		--theme-text: #f3ecea;
-		--theme-text-muted: #9c8b8b;
-		--theme-hover: #231718;
-		--theme-active: #2d1d1f;
-		--theme-button: #181011;
-		--theme-button-hover: #241819;
-		--theme-button-border: #362527;
-		--theme-button-icon: #a99898;
-		--theme-arrows: #f6f0ee; /* near-white so they stand out */
-		--focus: #ff9aa8; /* the green ring is hard to see on dark red */
-		--theme-scrollbar: #3b2a2b;
 		color-scheme: dark;
 	}
 
