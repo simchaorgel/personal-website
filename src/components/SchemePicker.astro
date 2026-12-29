@@ -1,0 +1,75 @@
+---
+// TEMPORARY dev-only colour scheme switcher. Rendered by BaseLayout only under `astro dev`,
+// so it never ships. Delete this file and its line in BaseLayout when done.
+---
+
+<div class="scheme-picker" transition:persist="scheme-picker">
+	<button type="button" class="prev" aria-label="Previous scheme">‹</button>
+	<select aria-label="Colour scheme"></select>
+	<button type="button" class="next" aria-label="Next scheme">›</button>
+</div>
+
+<style>
+	/* Fixed styling so the picker isn't affected by the colours it previews */
+	.scheme-picker {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		z-index: 1000;
+		display: flex;
+		gap: 0.25rem;
+		padding: 0.25rem;
+		background: #1c1c1e;
+		border: 1px solid #333;
+		border-radius: 0.5rem;
+		box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+		font: 500 0.8rem/1 'Inter Variable', system-ui, sans-serif;
+	}
+	.scheme-picker select,
+	.scheme-picker button {
+		background: #2a2a2d;
+		color: #eee;
+		border: 1px solid #3a3a3d;
+		border-radius: 0.35rem;
+		font: inherit;
+		height: 1.9rem;
+	}
+	.scheme-picker button {
+		width: 1.9rem;
+		cursor: pointer;
+		font-size: 1rem;
+	}
+	.scheme-picker select {
+		padding: 0 0.4rem;
+	}
+</style>
+
+<script is:inline>
+	(() => {
+		const root = document.querySelector('.scheme-picker');
+		if (!root || root.dataset.ready) return;
+		root.dataset.ready = '1';
+
+		// Schemes and the random pick live in RandomScheme.astro; this only switches between them
+		const { names, apply: applyScheme } = window.__colorSchemes;
+		const select = root.querySelector('select');
+		for (const n of names) select.add(new Option(n, n));
+		select.value = window.__colorScheme;
+
+		const apply = (name) => {
+			applyScheme(name);
+			select.value = name;
+		};
+		const step = (d) => apply(names[(names.indexOf(select.value) + d + names.length) % names.length]);
+
+		select.addEventListener('change', () => apply(select.value));
+		root.querySelector('.prev').addEventListener('click', () => step(-1));
+		root.querySelector('.next').addEventListener('click', () => step(1));
+		// [ and ] cycle through schemes
+		document.addEventListener('keydown', (e) => {
+			if (e.target.closest?.('input, textarea, select')) return;
+			if (e.key === '[') step(-1);
+			if (e.key === ']') step(1);
+		});
+	})();
+</script>

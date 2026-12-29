@@ -33,12 +33,11 @@
     - Tailwind CSS
     - JS
   images:
-    - ../assets/projects/mindchord-1.jpg
+    - ../assets/projects/mindchord-1.png
     - ../assets/projects/mindchord-2.png
-    - ../assets/projects/mindchord-3.jpg
-    - ../assets/projects/mindchord-4.jpg
-    - ../assets/projects/mindchord-5.jpg
-    - ../assets/projects/mindchord-6.jpg
+    - ../assets/projects/mindchord-3.png
+    - ../assets/projects/mindchord-4.png
+    - ../assets/projects/mindchord-5.png
 
 - id: mindchord-dash
   title: Mindchord dash

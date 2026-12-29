@@ -4,6 +4,7 @@ import { ClientRouter, fade } from 'astro:transitions';
 import Sidebar from '../components/Sidebar.astro';
 import SkyBackground from '../components/SkyBackground.astro';
 import RandomScheme from '../components/RandomScheme.astro';
+import SchemePicker from '../components/SchemePicker.astro'; // TEMP: colour scheme switcher
 
 interface Props {
 	title: string;
@@ -86,6 +87,7 @@ const canonical = new URL(path, Astro.site ?? Astro.url);
 	<body>
 		<RandomScheme />
 		<SkyBackground />
+		{import.meta.env.DEV && <SchemePicker />}
 		<div class="window">
 			<Sidebar />
 			<main
